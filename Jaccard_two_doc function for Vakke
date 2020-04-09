@@ -1,14 +1,5 @@
-def generate_n_permutation2 (rdd,n,output_path="myMinHash.txt"): 
-    for i in range(1,n+1,1):
-        random_sample=random.sample(list(range(1,num_unigram+1,1)),num_unigram)
-        min_hash_list=rdd.map(lambda x:min_hash(x,random_sample)).map(lambda x:str(x)).collect()
-        with open(output_path, "w") as file_object:
-            for line in min_hash_list:
-                 # write line to output file
-                file_object.write(line)
-                file_object.write(",")    
 def Jaccard_two_doc (title_unigrams_bag_of_words,n):
-    generate_n_permutation2(title_unigrams_bag_of_words,n=n) 
+    generate_n_permutation(title_unigrams_bag_of_words,n=n) 
     score=jaccard_sim(1,2)  
     return(score)
-Jaccard_two_doc(sc.parallelize(title_unigrams_bag_of_words.take(2)),4)
+Jaccard_two_doc(sc.parallelize(title_unigrams_bag_of_words.take(2)),40)
