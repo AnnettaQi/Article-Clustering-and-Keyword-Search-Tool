@@ -1,24 +1,26 @@
-#num_article = 29491, i,j need to be no larger than num_article
-import os#it will delete min hash file after reading it to allow next pair of tokens running correctly
-def jaccard_sim2 (i,j,input_path="myMinHash.txt"):
-    ct=0
-    with open(input_path,'r') as file_object:
-        list_i=[]
-        list_j=[]
-        for l in file_object:
-            line=l.split(",")
-            list_i.append(line[i-1])
-            list_j.append(line[j-1])
-        print(list_i)
-        print(list_j)
-        for i in range(0,len(list_i),1):
-            if list_i[i]==list_j[i]:
+def min_hash (rdd,random_sample):
+    dict1={}
+    new_data=[]
+    ct=1
+    for i in range(len(rdd)):
+            dict1[random_sample[i]]=rdd[i]
+    for j in sorted(dict1):#first sort keys, and iterate each sorted key
+            new_data.append(dict1[j])#append empty list new_data with sorted order of instance
+    for k in new_data:
+            if k>=1:  #since it may have occurrence>=1 
+                return ct
+            else:
                 ct+=1
-    os.remove(input_path)
-    return(ct/len(list_i))
-#jaccard_sim(100,3300)      
-def Jaccard_two_doc (title_unigrams_bag_of_words,n=100):
-    generate_n_permutation(title_unigrams_bag_of_words,n=n) 
-    score=jaccard_sim2(1,2)  
-    return(score)
-Jaccard_two_doc(sc.parallelize(title_unigrams_bag_of_words.take(2)))
+    if ct>num_unigram:#just in case, there should not have any case in this situation
+            return 0
+ 
+#rdd is list of two bag_of_words vectors, n is num of permutations
+def Jaccard_sim_2_doc (rdd,n=100): 
+    ct=0
+    for i in range(1,n+1,1):
+        random_sample=random.sample(list(range(1,num_unigram+1,1)),num_unigram)#permute order of tokens
+        min_hash_list=rdd.map(lambda x:min_hash(x,random_sample))#give index of first occurrence of 1 on new order for two doc [a,b]
+        consistent=min_hash_list.reduce(lambda x,y:1 if x==y else 0)#if this pair a and b is same then one match, else no match
+        ct+=consistent#count how many matches so far
+    return(ct/n)#matches over total permutations
+Jaccard_sim_2_doc(sc.parallelize(title_unigrams_bag_of_words.take(2)))
