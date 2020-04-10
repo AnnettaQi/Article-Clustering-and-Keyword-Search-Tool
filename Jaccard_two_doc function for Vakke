@@ -1,5 +1,24 @@
-def Jaccard_two_doc (title_unigrams_bag_of_words,n):
+#num_article = 29491, i,j need to be no larger than num_article
+import os#it will delete min hash file after reading it to allow next pair of tokens running correctly
+def jaccard_sim2 (i,j,input_path="myMinHash.txt"):
+    ct=0
+    with open(input_path,'r') as file_object:
+        list_i=[]
+        list_j=[]
+        for l in file_object:
+            line=l.split(",")
+            list_i.append(line[i-1])
+            list_j.append(line[j-1])
+        print(list_i)
+        print(list_j)
+        for i in range(0,len(list_i),1):
+            if list_i[i]==list_j[i]:
+                ct+=1
+    os.remove(input_path)
+    return(ct/len(list_i))
+#jaccard_sim(100,3300)      
+def Jaccard_two_doc (title_unigrams_bag_of_words,n=100):
     generate_n_permutation(title_unigrams_bag_of_words,n=n) 
-    score=jaccard_sim(1,2)  
+    score=jaccard_sim2(1,2)  
     return(score)
-Jaccard_two_doc(sc.parallelize(title_unigrams_bag_of_words.take(2)),40)
+Jaccard_two_doc(sc.parallelize(title_unigrams_bag_of_words.take(2)))
