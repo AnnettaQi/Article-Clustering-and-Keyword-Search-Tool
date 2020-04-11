@@ -1,0 +1,12 @@
+#rdd is list of 2 bag of words
+import math  
+def cosine_sim_2_doc (rdd):
+    index=list(range(1,num_unigram+1,1))
+    a_b_combine=rdd.map(lambda x:[(l,k) for k, l in zip(x,index)])
+    a_b=a_b_combine.flatMap(lambda x:x).groupByKey().map(lambda x:(list(x[1]))).map(lambda x:x[0]*x[1]).reduce(lambda x,y:x+y)
+    def f(x): return x
+    sqr_rdd=rdd.map(lambda x:[(i**2) for i in x])
+    a_2_b_2=sc.parallelize([1,2]).zip(sqr_rdd).flatMapValues(f).reduceByKey(lambda x,y:x+y).cache()
+    deno=math.sqrt(a_2_b_2.map(lambda x:x[1]).reduce(lambda x,y:x*y))
+    return(a_b/deno)
+cosine_sim_2_doc(sc.parallelize(title_unigrams_bag_of_words.take(2)))
