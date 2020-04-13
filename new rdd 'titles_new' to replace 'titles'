@@ -1,0 +1,10 @@
+docid=[i for i in range(1,titles.count()+1,1)]
+index_remove=titles.repartition(1).mapPartitions(lambda x:assign_id(x,docid)).map(lambda x: (x[0],tokenizer.tokenize(x[1].lower().strip())))\
+                      .map(lambda x: (x[0],list(set(x[1]) - stop_words))) \
+                       .filter(lambda x: x[1] == []).collect()[0][0]#document id 17111 should be removed
+titles_new=titles.repartition(1).mapPartitions(lambda x:assign_id(x,docid)).filter(lambda x:x[0]!=index_remove).map(lambda x:x[1])
+titles_new=titles_new.repartition(1).mapPartitions(lambda x:assign_id(x,docid))
+#now titles_new will replace titles. Check:
+titles_new.take(index_remove)[index_remove-1]
+title_unigrams.take(index_remove)[index_remove-1]
+#titles_new and title_unigrams have same order now
