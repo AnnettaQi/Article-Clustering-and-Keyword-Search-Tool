@@ -1,4 +1,5 @@
-#min_hash is function similiar to assign_id function without iterate through each element of rdd, it output index of first 1 based on permutated order of rows of input matrix  
+num_unigram=title_unigrams.count()
+
 def min_hash (lst,random_sample):
     dict1={}
     new_data=[]
@@ -15,44 +16,13 @@ def min_hash (lst,random_sample):
     if ct>num_unigram:#just in case, there should not have any case in this situation
             return 0
         
-def generate_n_permutation (lst,n,output_path="myMinHash.txt"): 
+def generate_n_permutation (lst2,n): 
+    ct=0
     for i in range(1,n+1,1):
         random_sample=random.sample(list(range(1,num_unigram+1,1)),num_unigram)
         min_hash_list=[]
-        for i in lst:
+        for i in lst2:
             min_hash_list.append(min_hash(i,random_sample))
-        with open(output_path, "a+") as file_object:
-                # Move read cursor to the start of file.
-                file_object.seek(0)
-                # If file is not empty then append '\n'
-                data = file_object.read(100)
-                if len(data) > 0 :
-                    file_object.write("\n")
-                     # Append text at the end of file
-                for line in min_hash_list:
-                     # write line to output file
-                    file_object.write(str(line))
-                    file_object.write(",")
-#generate_n_permutation (lst=title_unigrams_bag_of_words.take(2))  
-import os#it will delete min hash file after reading it to allow next pair of tokens running correctly
-def jaccard_sim2 (i,j,input_path="myMinHash.txt"):
-    ct=0
-    with open(input_path,'r') as file_object:
-        list_i=[]
-        list_j=[]
-        for l in file_object:
-            line=l.split(",")
-            list_i.append(line[i-1])
-            list_j.append(line[j-1])
-        print(list_i)
-        print(list_j)
-        for i in range(0,len(list_i),1):
-            if list_i[i]==list_j[i]:
-                ct+=1
-    os.remove(input_path)
-    return(ct/len(list_i))
-def Jaccard_two_doc (title_unigrams_bag_of_words,n=100):
-    generate_n_permutation(lst=title_unigrams_bag_of_words,n=n) 
-    score=jaccard_sim2(1,2)  
-    return(score)
-Jaccard_two_doc(title_unigrams_bag_of_words.take(2))
+        if min_hash_list[0]==min_hash_list[1]:
+            ct+=1
+    return(ct/n)  
